@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D Dice</title>
+<style>
+  :root{--size:160px;}
+  html,body{height:100%;margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#f0f4f8;}
+  .stage{width:var(--size);height:var(--size);perspective:800px;display:flex;flex-direction:column;align-items:center;gap:20px;}
+  .cube{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform 1s ease-in-out;cursor:pointer;}
+  .face{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:14px;box-shadow:0 10px 20px rgba(0,0,0,0.1);}
+  .dot{width:18px;height:18px;background:#111;border-radius:50%;}
+  .dots-container{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);align-items:center;justify-items:center;}
+  .roll-btn{padding:10px 16px;background:#111;color:#fff;border:none;border-radius:12px;font-weight:600;cursor:pointer;font-size:16px;}
+  .hint{font-size:13px;color:#666;margin-top:4px;}
+  @media(max-width:420px){:root{--size:120px}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div id="cube" class="cube" role="button" tabindex="0" aria-label="Roll dice">
+    <!-- Face 1 -->
+    <div class="face" style="transform: rotateY(0deg) translateZ(80px);">
+      <div class="dots-container">
+        <div></div><div></div><div></div>
+        <div></div><div class="dot"></div><div></div>
+        <div></div><div></div><div></div>
+      </div>
+    </div>
+    <!-- Face 2 -->
+    <div class="face" style="transform: rotateY(90deg) translateZ(80px);">
+      <div class="dots-container">
+        <div class="dot"></div><div></div><div></div>
+        <div></div><div></div><div></div>
+        <div></div><div></div><div class="dot"></div>
+      </div>
+    </div>
+    <!-- Face 3 -->
+    <div class="face" style="transform: rotateY(180deg) translateZ(80px);">
+      <div class="dots-container">
+        <div class="dot"></div><div></div><div></div>
+        <div></div><div class="dot"></div><div></div>
+        <div></div><div></div><div class="dot"></div>
+      </div>
+    </div>
+    <!-- Face 4 -->
+    <div class="face" style="transform: rotateY(-90deg) translateZ(80px);">
+      <div class="dots-container">
+        <div class="dot"></div><div></div><div class="dot"></div>
+        <div></div><div></div><div></div>
+        <div class="dot"></div><div></div><div class="dot"></div>
+      </div>
+    </div>
+    <!-- Face 5 -->
+    <div class="face" style="transform: rotateX(90deg) translateZ(80px);">
+      <div class="dots-container">
+        <div class="dot"></div><div></div><div class="dot"></div>
+        <div></div><div class="dot"></div><div></div>
+        <div class="dot"></div><div></div><div class="dot"></div>
+      </div>
+    </div>
+    <!-- Face 6 -->
+    <div class="face" style="transform: rotateX(-90deg) translateZ(80px);">
+      <div class="dots-container">
+        <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+        <div class="dot"></div><div></div><div class="dot"></div>
+        <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+      </div>
+    </div>
+  </div>
+
+  <button id="roll" class="roll-btn">Roll Dice</button>
+  <div class="hint">Tap the die or press Roll</div>
+</div>
+
+<script>
+(function(){
+  const cube = document.getElementById('cube');
+  const rollBtn = document.getElementById('roll');
+
+  const faceTransforms = {
+    1:{x:0,y:0},
+    2:{x:0,y:-90},
+    3:{x:0,y:180},
+    4:{x:0,y:90},
+    5:{x:90,y:0},
+    6:{x:-90,y:0}
+  };
+
+  let current = {x:0,y:0};
+
+  function rollDice(){
+    const n = Math.floor(Math.random()*6)+1;
+    const extraX = (Math.floor(Math.random()*3)+1)*360;
+    const extraY = (Math.floor(Math.random()*3)+1)*360;
+
+    const target = faceTransforms[n];
+    current.x += extraX + target.x;
+    current.y += extraY + target.y;
+
+    cube.style.transform = `rotateX(${current.x}deg) rotateY(${current.y}deg)`;
+  }
+
+  rollBtn.addEventListener('click', rollDice);
+  cube.addEventListener('click', rollDice);
+  cube.addEventListener('keydown', (e)=>{
+    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); rollDice(); }
+  });
+})();
+</script>
+</body>
+</html>
